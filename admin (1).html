@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#080304">
+<meta name="robots" content="noindex,nofollow">
+<title>Admin</title>
+<link rel="icon" href="/avatar">
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+
+<div id="loader">
+  <div class="ld-ring"><img src="/avatar" alt=""></div>
+  <div class="ld-text">LOADING</div>
+  <div class="ld-bar"><i></i></div>
+</div>
+
+<!-- login -->
+<main class="card" id="login" hidden>
+  <img class="avatar" id="loginAvatar" src="/avatar" alt="">
+  <h1>Admin</h1>
+  <div class="sub">Sign in to manage keys</div>
+  <label for="pw">Password</label>
+  <input id="pw" type="password" autocomplete="current-password" placeholder="Admin password">
+  <button class="btn" id="loginBtn" type="button">Login</button>
+  <div class="msg" id="loginMsg"></div>
+</main>
+
+<!-- dashboard -->
+<main class="card wide" id="dash" hidden>
+  <div class="top">
+    <img id="topAvatar" src="/avatar" alt="">
+    <h2 id="topTitle">Admin</h2>
+    <button class="btn sm ghost" id="logoutBtn" type="button">LOGOUT</button>
+  </div>
+
+  <div class="stats">
+    <div class="stat"><b id="stAccess">0</b><span>Access keys</span></div>
+    <div class="stat"><b id="stAvail">0</b><span>In stock</span></div>
+    <div class="stat"><b id="stClaimed">0</b><span>Free given</span></div>
+    <div class="stat"><b id="stSold">0</b><span>Sold</span></div>
+  </div>
+
+  <div class="tabs" id="tabs">
+    <button class="tab on" data-tab="access" type="button">Access keys</button>
+    <button class="tab" data-tab="products" type="button">Products &amp; stock</button>
+    <button class="tab" data-tab="keys" type="button">All keys</button>
+    <button class="tab" data-tab="claims" type="button">Free claims</button>
+    <button class="tab" data-tab="settings" type="button">Settings</button>
+  </div>
+
+  <!-- access keys -->
+  <section id="tab-access">
+    <div class="panel">
+      <h3>Generate login access keys</h3>
+      <div class="hint">Give one to a customer. They paste it on the site to claim their free key.</div>
+      <div class="row">
+        <div><label for="genCount">How many keys</label><input id="genCount" type="number" min="1" max="200" value="1"></div>
+        <div><label for="genUses">Uses per key</label><input id="genUses" type="number" min="1" max="1000" value="1"></div>
+      </div>
+      <div class="row">
+        <div><label for="genNote">Note (optional, e.g. customer name)</label><input id="genNote" maxlength="60"></div>
+        <div><label for="genCustom">Custom key (optional)</label><input id="genCustom" class="mono" maxlength="32" placeholder="leave empty = random"></div>
+      </div>
+      <button class="btn" id="genBtn" type="button">Generate</button>
+      <div id="madeWrap" hidden>
+        <div class="madebox" id="madeBox"></div>
+        <button class="btn ghost" id="madeCopy" type="button">COPY ALL</button>
+      </div>
+    </div>
+    <div class="panel">
+      <h3>Your access keys</h3>
+      <div class="list" id="accessList"></div>
+    </div>
+  </section>
+
+  <!-- products -->
+  <section id="tab-products" hidden>
+    <div class="panel">
+      <h3>Add product</h3>
+      <div class="row">
+        <div style="flex:3 1 200px"><input id="prodName" maxlength="60" placeholder="Product name"></div>
+        <div style="flex:0 0 auto"><button class="btn sm" id="prodAdd" type="button" style="padding:16px 20px">ADD</button></div>
+      </div>
+    </div>
+    <div id="prodList"></div>
+  </section>
+
+  <!-- all keys -->
+  <section id="tab-keys" hidden>
+    <div class="panel">
+      <h3>All keys (free given, sold, in stock)</h3>
+      <div class="filters">
+        <select id="fStatus">
+          <option value="">All status</option>
+          <option value="available">In stock</option>
+          <option value="claimed">Free given</option>
+          <option value="sold">Sold</option>
+        </select>
+        <select id="fProduct"><option value="">All products</option></select>
+        <input id="fSearch" placeholder="Search key / name / phone">
+      </div>
+      <a href="/api/admin/export.csv"><button class="btn ghost" type="button">DOWNLOAD CSV</button></a>
+      <div class="list" id="keyList"></div>
+    </div>
+  </section>
+
+  <!-- claims -->
+  <section id="tab-claims" hidden>
+    <div class="panel">
+      <h3>Free key claims</h3>
+      <div class="hint">Reset lets that person claim again and gives the access key its use back.</div>
+      <div class="list" id="claimList"></div>
+    </div>
+  </section>
+
+  <!-- settings -->
+  <section id="tab-settings" hidden>
+    <div class="panel">
+      <h3>Profile picture</h3>
+      <div class="avwrap" style="margin-top:12px">
+        <img id="setAvatar" src="/avatar" alt="">
+        <div>
+          <input id="avFile" type="file" accept="image/*" hidden>
+          <button class="btn sm" id="avPick" type="button">UPLOAD PHOTO</button>
+          <button class="btn sm ghost" id="avRemove" type="button" style="margin-top:8px">REMOVE</button>
+        </div>
+      </div>
+    </div>
+    <div class="panel">
+      <h3>Name &amp; title</h3>
+      <label for="setTitle">Site name</label>
+      <input id="setTitle" maxlength="40">
+      <div class="hint">Put *stars* around the part you want red, like Shadow*X*cheatZz</div>
+      <label for="setSub">Subtitle</label>
+      <input id="setSub" maxlength="80">
+      <button class="btn" id="setSave" type="button">Save</button>
+    </div>
+  </section>
+
+  <div class="msg" id="msg"></div>
+</main>
+
+<div class="toast" id="toast"></div>
+<script src="/admin.js"></script>
+</body>
+</html>
